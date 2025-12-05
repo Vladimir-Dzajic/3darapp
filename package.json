@@ -1,0 +1,23 @@
+{
+  "name": "3darapp",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^7.2.2"
+  },
+  "dependencies": {
+    "@glidejs/glide": "^3.7.1",
+    "@shoelace-style/shoelace": "^2.20.1",
+    "@tweenjs/tween.js": "^25.0.0",
+    "embla-carousel": "^8.6.0",
+    "embla-carousel-autoplay": "^8.6.0",
+    "glide": "^0.2.0",
+    "three": "^0.181.1"
+  }
+}

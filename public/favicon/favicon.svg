@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- top -->
+  <path d="M12 22 32 10 52 22 32 34 12 22Z"
+        fill="hsl(200.4 98% 39.4%)"/>
+
+  <!-- left (darker) -->
+  <path d="M12 22 32 34 32 54 12 42 12 22Z"
+        fill="hsl(200.4 98% 32%)"/>
+
+  <!-- right (lighter) -->
+  <path d="M52 22 32 34 32 54 52 42 52 22Z"
+        fill="hsl(200.4 98% 46%)"/>
+</svg>

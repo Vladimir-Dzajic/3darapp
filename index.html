@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3DARApp</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+    <link rel="stylesheet" href="/src/css/styles.css" />
+
+    <link rel="stylesheet" href="/path/to/shoelace/dist/shoelace.css" />
+    <link
+      rel="stylesheet"
+      href="node_modules/@glidejs/glide/dist/css/glide.core.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="node_modules/@glidejs/glide/dist/css/glide.theme.min.css"
+    />
+    <script type="module" src="/src/js/main.js"></script>
+    <script type="module" src="/src/js/shoelace.js"></script>
+    <script src="/src/js/script.js" type="module"></script>
+  </head>
+
+  <body>
+    <main id="main">
+      <div id="sidebar">
+        <!-- ANIMATION SETTINGS -->
+        <sl-dropdown
+          placement="right-start"
+          distance="4"
+          style="font-size: 32px"
+          id="animation-menu"
+        >
+          <sl-icon-button
+            name="play-circle"
+            slot="trigger"
+            label="Animation"
+          ></sl-icon-button>
+          <sl-menu>
+            <sl-menu-item id="front-animation">Front</sl-menu-item>
+            <sl-menu-item id="back-animation">Back</sl-menu-item>
+          </sl-menu>
+        </sl-dropdown>
+      </div>
+
+      <div id="canvas-container">
+        <canvas id="canvas"></canvas>
+      </div>
+    </main>
+    <!-- // -->
+
+    <div class="glide-cont">
+      <div class="glide">
+        <div class="glide__track" data-glide-el="track">
+          <ul class="glide__slides">
+            <li class="glide__slide model" id="load-chair-1" data-chair-id="10">
+              <img width="100px" src="/textures/ovini3.png" />
+            </li>
+            <li class="glide__slide model" id="load-chair-2" data-chair-id="11">
+              <img width="100px" src="/textures/tamarack.png" />
+            </li>
+            <li class="glide__slide model" id="sofa" data-chair-id="12">
+              <img width="100px" src="/textures/sofa.png" />
+            </li>
+          </ul>
+        </div>
+
+        <div class="controls" data-glide-el="controls">
+          <button class="glide__arrow glide__arrow--left" data-glide-dir="<">
+            ‹
+          </button>
+          <button class="glide__arrow glide__arrow--right" data-glide-dir=">">
+            ›
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
