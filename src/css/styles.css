@@ -74,9 +74,9 @@
 
 .ar-fixed-right {
   position: fixed;
-  top: 70%;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 10%;
+  right: 5%;
+  /* transform: translateX(-10%); */
 }
 
 .alert--warning {

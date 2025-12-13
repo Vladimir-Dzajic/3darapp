@@ -1,7 +1,9 @@
 import Glide from '@glidejs/glide';
 import './shoelace.js';
 import assets from './assets.js';
+import { setBasePath } from '@shoelace-style/shoelace/dist/utilities/base-path.js';
 
+setBasePath('/shoelace');
 const modelElements = document.querySelectorAll('.model');
 
 if (modelElements.length) {
