@@ -41,7 +41,7 @@ export function initScene(canvas, chairAsset) {
   });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMappingExposure = 0.85;
 
   const hdrLoader = new HDRLoader();
