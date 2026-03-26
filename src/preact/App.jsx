@@ -81,7 +81,7 @@ export default function App() {
     return () => {
       window.removeEventListener('message', onMessage);
     };
-  }, [activeChairId, params, parentOrigin]);
+  }, [params, parentOrigin]);
 
   useEffect(() => {
     if (window.parent === window) return;
