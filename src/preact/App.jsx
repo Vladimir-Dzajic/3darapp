@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import assets from '../js/assets.js';
-
-const MESSAGE_TYPES = {
-  READY: 'ARAPP_READY',
-  RESIZE: 'ARAPP_RESIZE',
-  SET_CHAIR: 'SET_CHAIR',
-};
+import {
+  animatePartRuntime,
+  setChairRuntime,
+  setPartColorRuntime,
+} from './runtimeBridge.js';
 
 function setSelectedChairById(chairId) {
   const selectedChair = assets.find((chair) => chair.id === String(chairId));
@@ -28,19 +27,10 @@ export default function App() {
   });
 
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
-  const parentOrigin = useMemo(() => {
-    const value = params.get('parentOrigin');
-    return value && /^https?:\/\//.test(value) ? value : null;
-  }, [params]);
   const activeChair = useMemo(
     () => assets.find((chair) => String(chair.id) === String(activeChairId)) || assets[0],
     [activeChairId]
   );
-
-  function postToParent(message) {
-    if (window.parent === window) return;
-    window.parent.postMessage(message, parentOrigin || '*');
-  }
 
   function handleChairChange(chairId) {
     const changed = setSelectedChairById(chairId);
@@ -51,27 +41,15 @@ export default function App() {
     nextUrl.searchParams.set('chairId', String(chairId));
     window.history.replaceState({}, '', nextUrl.toString());
 
-    window.dispatchEvent(
-      new CustomEvent('arapp:set-chair', {
-        detail: { chairId: String(chairId) },
-      })
-    );
+    setChairRuntime(chairId);
   }
 
   function handleAnimatePart(partId) {
-    window.dispatchEvent(
-      new CustomEvent('arapp:animate-part', {
-        detail: { partId: String(partId) },
-      })
-    );
+    animatePartRuntime(partId);
   }
 
   function handleColorChange(partId, color) {
-    window.dispatchEvent(
-      new CustomEvent('arapp:set-part-color', {
-        detail: { partId: String(partId), color: String(color) },
-      })
-    );
+    setPartColorRuntime(partId, color);
   }
 
   useEffect(() => {
@@ -81,62 +59,12 @@ export default function App() {
       setActiveChairId(String(chairId));
     }
 
-    const onMessage = (event) => {
-      const data = event.data;
-      if (!data || typeof data !== 'object') return;
-      if (parentOrigin && event.origin !== parentOrigin) return;
-
-      if (data.type === MESSAGE_TYPES.SET_CHAIR && data.payload?.chairId) {
-        handleChairChange(data.payload.chairId);
-      }
-    };
-
-    window.addEventListener('message', onMessage);
-
     import('../js/main.js')
-      .then(() => {
-        postToParent({
-          type: MESSAGE_TYPES.READY,
-          payload: { chairId: activeChairId },
-        });
-      })
+      .then(() => undefined)
       .catch((error) => {
         console.error('Failed to boot legacy modules in Preact entry', error);
       });
-
-    return () => {
-      window.removeEventListener('message', onMessage);
-    };
-  }, [params, parentOrigin]);
-
-  useEffect(() => {
-    if (window.parent === window) return;
-
-    const sendHeight = () => {
-      const height =
-        document.documentElement.scrollHeight ||
-        document.body.scrollHeight ||
-        0;
-      postToParent({
-        type: MESSAGE_TYPES.RESIZE,
-        payload: { height },
-      });
-    };
-
-    sendHeight();
-    window.addEventListener('resize', sendHeight);
-
-    let observer = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(sendHeight);
-      observer.observe(document.body);
-    }
-
-    return () => {
-      window.removeEventListener('resize', sendHeight);
-      if (observer) observer.disconnect();
-    };
-  }, [activeChairId, parentOrigin]);
+  }, [params]);
 
   return (
     <>
