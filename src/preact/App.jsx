@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import assets from '../js/assets.js';
 
+const MESSAGE_TYPES = {
+  READY: 'ARAPP_READY',
+  RESIZE: 'ARAPP_RESIZE',
+  SET_CHAIR: 'SET_CHAIR',
+};
+
 function setSelectedChairById(chairId) {
   const selectedChair = assets.find((chair) => chair.id === String(chairId));
   if (!selectedChair) {
@@ -27,6 +33,11 @@ export default function App() {
     return value && /^https?:\/\//.test(value) ? value : null;
   }, [params]);
 
+  function postToParent(message) {
+    if (window.parent === window) return;
+    window.parent.postMessage(message, parentOrigin || '*');
+  }
+
   function handleChairChange(chairId) {
     const changed = setSelectedChairById(chairId);
     if (!changed) return;
@@ -49,7 +60,7 @@ export default function App() {
       if (!data || typeof data !== 'object') return;
       if (parentOrigin && event.origin !== parentOrigin) return;
 
-      if (data.type === 'SET_CHAIR' && data.payload?.chairId) {
+      if (data.type === MESSAGE_TYPES.SET_CHAIR && data.payload?.chairId) {
         handleChairChange(data.payload.chairId);
       }
     };
@@ -58,12 +69,10 @@ export default function App() {
 
     import('../js/main.js')
       .then(() => {
-        if (window.parent !== window) {
-          window.parent.postMessage(
-            { type: 'ARAPP_READY', payload: { chairId: activeChairId } },
-            parentOrigin || '*',
-          );
-        }
+        postToParent({
+          type: MESSAGE_TYPES.READY,
+          payload: { chairId: activeChairId },
+        });
       })
       .catch((error) => {
         console.error('Failed to boot legacy modules in Preact entry', error);
@@ -73,6 +82,33 @@ export default function App() {
       window.removeEventListener('message', onMessage);
     };
   }, [activeChairId, params, parentOrigin]);
+
+  useEffect(() => {
+    if (window.parent === window) return;
+
+    const sendHeight = () => {
+      const height =
+        document.documentElement.scrollHeight || document.body.scrollHeight || 0;
+      postToParent({
+        type: MESSAGE_TYPES.RESIZE,
+        payload: { height },
+      });
+    };
+
+    sendHeight();
+    window.addEventListener('resize', sendHeight);
+
+    let observer = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(sendHeight);
+      observer.observe(document.body);
+    }
+
+    return () => {
+      window.removeEventListener('resize', sendHeight);
+      if (observer) observer.disconnect();
+    };
+  }, [activeChairId, parentOrigin]);
 
   return (
     <>
@@ -114,7 +150,11 @@ export default function App() {
                     aria-pressed={String(activeChairId) === String(chair.id)}
                     onClick={() => handleChairChange(chair.id)}
                   >
-                    <img width='100px' src={chair.pathFabric} alt={chair.name} />
+                    <img
+                      width='100px'
+                      src={chair.pathFabric}
+                      alt={chair.name}
+                    />
                   </button>
                 </li>
               ))}

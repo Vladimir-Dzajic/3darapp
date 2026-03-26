@@ -1,4 +1,10 @@
 (function (global) {
+  var MESSAGE_TYPES = {
+    READY: 'ARAPP_READY',
+    RESIZE: 'ARAPP_RESIZE',
+    SET_CHAIR: 'SET_CHAIR',
+  };
+
   function createArappEmbed(options) {
     if (!options || !options.target) {
       throw new Error('target is required');
@@ -18,6 +24,7 @@
     var src = new URL('/preact.html', baseUrl);
     var iframeOrigin = src.origin;
     var parentOrigin = options.parentOrigin || window.location.origin;
+    var autoResize = options.autoResize !== false;
     src.searchParams.set('parentOrigin', parentOrigin);
     if (chairId) {
       src.searchParams.set('chairId', String(chairId));
@@ -45,11 +52,15 @@
       var data = event.data;
       if (!data || typeof data !== 'object') return;
 
-      if (
-        data.type === 'ARAPP_READY' &&
-        typeof options.onReady === 'function'
-      ) {
+      if (data.type === MESSAGE_TYPES.READY && typeof options.onReady === 'function') {
         options.onReady();
+      }
+
+      if (data.type === MESSAGE_TYPES.RESIZE && autoResize) {
+        var nextHeight = data.payload && Number(data.payload.height);
+        if (!Number.isNaN(nextHeight) && nextHeight > 0) {
+          iframe.style.height = nextHeight + 'px';
+        }
       }
 
       if (typeof options.onMessage === 'function') {
@@ -65,7 +76,7 @@
         if (!iframe.contentWindow) return;
         iframe.contentWindow.postMessage(
           {
-            type: 'SET_CHAIR',
+            type: MESSAGE_TYPES.SET_CHAIR,
             payload: { chairId: String(nextChairId) },
           },
           iframeOrigin,
