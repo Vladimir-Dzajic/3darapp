@@ -16,6 +16,9 @@
     var baseUrl = options.baseUrl || window.location.origin;
     var chairId = options.chairId || '';
     var src = new URL('/preact.html', baseUrl);
+    var iframeOrigin = src.origin;
+    var parentOrigin = options.parentOrigin || window.location.origin;
+    src.searchParams.set('parentOrigin', parentOrigin);
     if (chairId) {
       src.searchParams.set('chairId', String(chairId));
     }
@@ -29,17 +32,23 @@
     iframe.setAttribute('loading', options.loading || 'lazy');
     iframe.setAttribute(
       'allow',
-      options.allow || 'camera; xr-spatial-tracking; fullscreen'
+      options.allow || 'camera; xr-spatial-tracking; fullscreen',
     );
 
     target.innerHTML = '';
     target.appendChild(iframe);
 
     function onMessage(event) {
+      if (event.source !== iframe.contentWindow) return;
+      if (event.origin !== iframeOrigin) return;
+
       var data = event.data;
       if (!data || typeof data !== 'object') return;
 
-      if (data.type === 'ARAPP_READY' && typeof options.onReady === 'function') {
+      if (
+        data.type === 'ARAPP_READY' &&
+        typeof options.onReady === 'function'
+      ) {
         options.onReady();
       }
 
@@ -59,7 +68,7 @@
             type: 'SET_CHAIR',
             payload: { chairId: String(nextChairId) },
           },
-          '*'
+          iframeOrigin,
         );
       },
       destroy: function destroy() {

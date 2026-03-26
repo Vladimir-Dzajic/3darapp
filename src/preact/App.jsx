@@ -1,4 +1,4 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import assets from '../js/assets.js';
 
 function setSelectedChairById(chairId) {
@@ -12,31 +12,57 @@ function setSelectedChairById(chairId) {
 }
 
 export default function App() {
+  const [activeChairId, setActiveChairId] = useState(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem('selectedChair'));
+      return stored?.id || assets[0]?.id || '10';
+    } catch {
+      return assets[0]?.id || '10';
+    }
+  });
+
+  const params = useMemo(() => new URLSearchParams(window.location.search), []);
+  const parentOrigin = useMemo(() => {
+    const value = params.get('parentOrigin');
+    return value && /^https?:\/\//.test(value) ? value : null;
+  }, [params]);
+
+  function handleChairChange(chairId) {
+    const changed = setSelectedChairById(chairId);
+    if (!changed) return;
+
+    setActiveChairId(String(chairId));
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set('chairId', String(chairId));
+    window.location.href = nextUrl.toString();
+  }
+
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
     const chairId = params.get('chairId');
     if (chairId) {
       setSelectedChairById(chairId);
+      setActiveChairId(String(chairId));
     }
 
     const onMessage = (event) => {
       const data = event.data;
       if (!data || typeof data !== 'object') return;
+      if (parentOrigin && event.origin !== parentOrigin) return;
 
       if (data.type === 'SET_CHAIR' && data.payload?.chairId) {
-        const changed = setSelectedChairById(data.payload.chairId);
-        if (changed) {
-          window.location.reload();
-        }
+        handleChairChange(data.payload.chairId);
       }
     };
 
     window.addEventListener('message', onMessage);
 
-    Promise.all([import('../js/main.js'), import('../js/script.js')])
+    import('../js/main.js')
       .then(() => {
         if (window.parent !== window) {
-          window.parent.postMessage({ type: 'ARAPP_READY' }, '*');
+          window.parent.postMessage(
+            { type: 'ARAPP_READY', payload: { chairId: activeChairId } },
+            parentOrigin || '*',
+          );
         }
       })
       .catch((error) => {
@@ -46,7 +72,7 @@ export default function App() {
     return () => {
       window.removeEventListener('message', onMessage);
     };
-  }, []);
+  }, [activeChairId, params, parentOrigin]);
 
   return (
     <>
@@ -77,35 +103,22 @@ export default function App() {
 
       <div class='glide-cont'>
         <div class='glide'>
-          <div class='glide__track' data-glide-el='track'>
+          <div class='glide__track'>
             <ul class='glide__slides'>
-              <li
-                class='glide__slide model'
-                id='load-chair-1'
-                data-chair-id='10'
-              >
-                <img width='100px' src='/textures/ovini3.png' />
-              </li>
-              <li
-                class='glide__slide model'
-                id='load-chair-2'
-                data-chair-id='11'
-              >
-                <img width='100px' src='/textures/tamarack.png' />
-              </li>
-              <li class='glide__slide model' id='sofa' data-chair-id='12'>
-                <img width='100px' src='/textures/sofa.png' />
-              </li>
+              {assets.map((chair) => (
+                <li class='glide__slide' key={chair.id}>
+                  <button
+                    type='button'
+                    class='model'
+                    data-chair-id={chair.id}
+                    aria-pressed={String(activeChairId) === String(chair.id)}
+                    onClick={() => handleChairChange(chair.id)}
+                  >
+                    <img width='100px' src={chair.pathFabric} alt={chair.name} />
+                  </button>
+                </li>
+              ))}
             </ul>
-          </div>
-
-          <div class='controls' data-glide-el='controls'>
-            <button class='glide__arrow glide__arrow--left' data-glide-dir='<'>
-              ‹
-            </button>
-            <button class='glide__arrow glide__arrow--right' data-glide-dir='>'>
-              ›
-            </button>
           </div>
         </div>
       </div>
