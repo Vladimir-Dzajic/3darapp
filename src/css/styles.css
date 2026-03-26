@@ -42,8 +42,12 @@
 
 #sidebar {
   width: 15%;
+  min-width: 56px;
   display: flex;
   flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
 }
 
 #main {

@@ -1,9 +1,6 @@
 import Glide from '@glidejs/glide';
 import './shoelace.js';
 import assets from './assets.js';
-import { setBasePath } from '@shoelace-style/shoelace/dist/utilities/base-path.js';
-
-setBasePath('/shoelace');
 const modelElements = document.querySelectorAll('.model');
 
 if (modelElements.length) {
@@ -11,7 +8,7 @@ if (modelElements.length) {
     model.addEventListener('click', function () {
       const chairId = this.dataset.chairId;
       const selectedChair = assets.find(
-        (chair) => chair.id === chairId.toString()
+        (chair) => chair.id === chairId.toString(),
       );
 
       if (selectedChair) {
