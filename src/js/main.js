@@ -18,7 +18,7 @@ let oviniChair = null;
 let rendererAR = null;
 
 // Load selected chair from localStorage (guard)
-const chairAsset = (() => {
+let chairAsset = (() => {
   try {
     return JSON.parse(localStorage.getItem('selectedChair')) || assets[0];
   } catch (e) {
@@ -34,7 +34,7 @@ if (!chairAsset) {
 }
 
 // ---------- UI - Sidebar: animations + color tabs ----------
-(function setupSidebar() {
+function setupSidebar() {
   if (!chairAsset) return;
 
   const sidebar = document.getElementById('sidebar');
@@ -43,10 +43,11 @@ if (!chairAsset) {
   // Hook animation menu items (if present)
   const frontAnimation = document.getElementById('front-animation');
   const backAnimation = document.getElementById('back-animation');
-  if (frontAnimation)
-    frontAnimation.addEventListener('click', () => animateFabric());
-  if (backAnimation)
-    backAnimation.addEventListener('click', () => animatelegs());
+  if (frontAnimation) frontAnimation.onclick = () => animateFabric();
+  if (backAnimation) backAnimation.onclick = () => animatelegs();
+
+  const existingColorDropdown = document.getElementById('color-dropdown');
+  if (existingColorDropdown) existingColorDropdown.remove();
 
   // Create color dropdown (Shoelace)
   const colorDropdown = document.createElement('sl-dropdown');
@@ -165,7 +166,7 @@ if (!chairAsset) {
 
   colorDropdown.appendChild(tabGroup);
   sidebar.appendChild(colorDropdown);
-})();
+}
 
 // ---------- Scene init ----------
 function annotationiconPosition() {
@@ -188,18 +189,61 @@ function getIconSize(mobileSize, desktopSize) {
     : desktopSize;
 }
 
-const fabricIconSize = chairAsset
-  ? getIconSize(
-      chairAsset.fabricIconSizeMobile,
-      chairAsset.fabricIconSizeDesktop
-    )
-  : { width: 0.2, height: 0.2 };
-const legsIconSize = chairAsset
-  ? getIconSize(chairAsset.legsIconSizeMobile, chairAsset.legsIconSizeDesktop)
-  : { width: 0.2, height: 0.2 };
+function getAnnotationIconSizes() {
+  return {
+    fabricIconSize: chairAsset
+      ? getIconSize(
+          chairAsset.fabricIconSizeMobile,
+          chairAsset.fabricIconSizeDesktop
+        )
+      : { width: 0.2, height: 0.2 },
+    legsIconSize: chairAsset
+      ? getIconSize(
+          chairAsset.legsIconSizeMobile,
+          chairAsset.legsIconSizeDesktop
+        )
+      : { width: 0.2, height: 0.2 },
+  };
+}
+
+function applyChairAnnotations() {
+  if (!chairAsset || !oviniChair) return;
+
+  oviniChair.clearAnnotations();
+  const { fabricPosition, legsPosition } = annotationiconPosition();
+  const { fabricIconSize, legsIconSize } = getAnnotationIconSizes();
+
+  oviniChair.addAnnotation(
+    'fabric',
+    fabricPosition,
+    chairAsset.pathFabric,
+    fabricIconSize.width,
+    fabricIconSize.height
+  );
+  oviniChair.addAnnotation(
+    'legs',
+    legsPosition,
+    chairAsset.pathLegs,
+    legsIconSize.width,
+    legsIconSize.height
+  );
+  oviniChair.setAnnotationVisibility('all', false);
+}
+
+async function switchChair(nextChairAsset) {
+  if (!nextChairAsset || !oviniChair) return;
+
+  chairAsset = nextChairAsset;
+  setupSidebar();
+  await oviniChair.replaceModel(chairAsset.path);
+  applyChairAnnotations();
+  activateModifierBasedOnWidth();
+}
 
 function init() {
   if (!chairAsset) return;
+
+  setupSidebar();
 
   const container =
     document.getElementById('canvas-container') || document.body;
@@ -209,30 +253,13 @@ function init() {
   CAMERA = camera;
   rendererAR = renderer;
 
-  // compute annotation positions
-  const { fabricPosition, legsPosition } = annotationiconPosition();
-
   // Model loader
   oviniChair = new ModelLoader(scene, chairAsset.path, camera);
   modelOnScene = oviniChair;
 
   // add annotations
   if (oviniChair) {
-    oviniChair.addAnnotation(
-      'fabric',
-      fabricPosition,
-      chairAsset.pathFabric,
-      fabricIconSize.width,
-      fabricIconSize.height
-    );
-    oviniChair.addAnnotation(
-      'legs',
-      legsPosition,
-      chairAsset.pathLegs,
-      legsIconSize.width,
-      legsIconSize.height
-    );
-    oviniChair.setAnnotationVisibility('all', false);
+    applyChairAnnotations();
   }
 
   function resize() {
@@ -248,6 +275,18 @@ function init() {
   resize();
 }
 init();
+
+window.addEventListener('arapp:set-chair', (event) => {
+  const chairId = event?.detail?.chairId;
+  if (!chairId) return;
+
+  const nextChairAsset = assets.find((asset) => asset.id === String(chairId));
+  if (!nextChairAsset) return;
+
+  switchChair(nextChairAsset).catch((error) => {
+    console.error('Failed to switch chair at runtime', error);
+  });
+});
 
 // ---------- AR Button ----------
 (function setupARButton() {

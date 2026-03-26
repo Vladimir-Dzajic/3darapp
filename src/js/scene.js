@@ -31,7 +31,7 @@ export function initScene(canvas, chairAsset) {
     40,
     window.innerWidth / window.innerHeight,
     0.1,
-    1000
+    1000,
   );
   renderer = new THREE.WebGLRenderer({
     canvas,
@@ -64,7 +64,7 @@ export function initScene(canvas, chairAsset) {
 
   const ambientLight = new THREE.AmbientLight(
     AMBIENT_LIGHT_COLOR,
-    AMBIENT_LIGHT_INTENSITY
+    AMBIENT_LIGHT_INTENSITY,
   );
   scene.add(ambientLight);
 

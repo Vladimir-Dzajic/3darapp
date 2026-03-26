@@ -69,6 +69,44 @@ export class ModelLoader {
     }
   }
 
+  async replaceModel(modelPath) {
+    if (this.model) {
+      this.scene.remove(this.model);
+      this.model.traverse((child) => {
+        if (child.isMesh) {
+          child.geometry?.dispose?.();
+          if (Array.isArray(child.material)) {
+            child.material.forEach((mat) => mat?.dispose?.());
+          } else {
+            child.material?.dispose?.();
+          }
+        }
+      });
+      this.model = null;
+    }
+
+    return this.loadModel(modelPath);
+  }
+
+  clearAnnotations() {
+    Object.keys(this.annotations).forEach((name) => {
+      const annotation = this.annotations[name];
+      if (!annotation) return;
+
+      if (annotation.onMouseClick) {
+        window.removeEventListener('click', annotation.onMouseClick, false);
+      }
+
+      if (annotation.sprite) {
+        this.scene.remove(annotation.sprite);
+        annotation.sprite.material?.map?.dispose?.();
+        annotation.sprite.material?.dispose?.();
+      }
+    });
+
+    this.annotations = {};
+  }
+
   //old loader
   // loadModel(modelPath) {
   //     return new Promise((resolve, reject) => {

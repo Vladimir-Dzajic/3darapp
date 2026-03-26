@@ -52,7 +52,10 @@
       var data = event.data;
       if (!data || typeof data !== 'object') return;
 
-      if (data.type === MESSAGE_TYPES.READY && typeof options.onReady === 'function') {
+      if (
+        data.type === MESSAGE_TYPES.READY &&
+        typeof options.onReady === 'function'
+      ) {
         options.onReady();
       }
 

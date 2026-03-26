@@ -45,7 +45,13 @@ export default function App() {
     setActiveChairId(String(chairId));
     const nextUrl = new URL(window.location.href);
     nextUrl.searchParams.set('chairId', String(chairId));
-    window.location.href = nextUrl.toString();
+    window.history.replaceState({}, '', nextUrl.toString());
+
+    window.dispatchEvent(
+      new CustomEvent('arapp:set-chair', {
+        detail: { chairId: String(chairId) },
+      })
+    );
   }
 
   useEffect(() => {
@@ -88,7 +94,9 @@ export default function App() {
 
     const sendHeight = () => {
       const height =
-        document.documentElement.scrollHeight || document.body.scrollHeight || 0;
+        document.documentElement.scrollHeight ||
+        document.body.scrollHeight ||
+        0;
       postToParent({
         type: MESSAGE_TYPES.RESIZE,
         payload: { height },
