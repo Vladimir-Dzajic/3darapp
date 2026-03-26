@@ -14,5 +14,5 @@ import '@shoelace-style/shoelace/dist/components/color-picker/color-picker.js';
 // 4️⃣ Set the base path so icons load correctly
 import { setBasePath } from '@shoelace-style/shoelace/dist/utilities/base-path.js';
 
-// Vite dev server serves node_modules at /node_modules/
-setBasePath('/node_modules/@shoelace-style/shoelace/dist');
+// Use copied static assets so icons resolve in both dev and production.
+setBasePath(`${import.meta.env.BASE_URL}shoelace/`);
