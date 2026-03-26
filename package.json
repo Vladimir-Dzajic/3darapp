@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:preact": "vite --open /preact.html",
     "build": "vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@preact/preset-vite": "^2.10.5",
     "vite": "^7.2.2",
     "vite-plugin-static-copy": "^3.1.4"
   },
@@ -19,6 +21,7 @@
     "embla-carousel": "^8.6.0",
     "embla-carousel-autoplay": "^8.6.0",
     "glide": "^0.2.0",
+    "preact": "^10.29.0",
     "three": "^0.181.1"
   }
 }
