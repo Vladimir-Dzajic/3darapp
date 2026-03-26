@@ -54,6 +54,78 @@
   display: flex;
 }
 
+.preact-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.preact-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preact-action-btn {
+  border: 1px solid #bbb;
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.preact-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preact-part {
+  border: 1px solid #e2e2e2;
+  border-radius: 10px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.preact-part-label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.preact-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preact-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  padding: 0;
+}
+
+@media only screen and (max-width: 768px) {
+  #main {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #sidebar {
+    width: 100%;
+  }
+
+  #canvas-container {
+    width: 100%;
+  }
+}
+
 .glide__arrow {
   color: hsl(200.4 98% 39.4%) !important;
   font-size: 24px;

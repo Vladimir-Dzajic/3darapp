@@ -16,6 +16,7 @@ let CAMERA;
 let modelOnScene = null;
 let oviniChair = null;
 let rendererAR = null;
+const isPreactMode = window.__ARAPP_PREACT__ === true;
 
 // Load selected chair from localStorage (guard)
 let chairAsset = (() => {
@@ -45,6 +46,8 @@ function setupSidebar() {
   const backAnimation = document.getElementById('back-animation');
   if (frontAnimation) frontAnimation.onclick = () => animateFabric();
   if (backAnimation) backAnimation.onclick = () => animatelegs();
+
+  if (isPreactMode) return;
 
   const existingColorDropdown = document.getElementById('color-dropdown');
   if (existingColorDropdown) existingColorDropdown.remove();
@@ -168,6 +171,59 @@ function setupSidebar() {
   sidebar.appendChild(colorDropdown);
 }
 
+function applyPartColor(partId, color) {
+  if (!modelOnScene || !chairAsset) return;
+
+  switch (partId) {
+    case 'body':
+      activateAnimationBodyPart();
+      modelOnScene.changeModelColor(chairAsset.materials.body, color);
+      break;
+    case 'fabric':
+      activateAnimationFabricPart();
+      modelOnScene.changeModelColor(chairAsset.materials.fabric, color);
+      break;
+    case 'laces':
+      activateAnimationLacesPart();
+      modelOnScene.changeModelColor(chairAsset.materials.laces, color);
+      break;
+    case 'legs':
+      activateAnimationLegsPart();
+      modelOnScene.changeModelColor(chairAsset.materials.legs, color);
+      break;
+    default:
+      if (chairAsset.materials && chairAsset.materials[partId]) {
+        modelOnScene.changeModelColor(chairAsset.materials[partId], color);
+      }
+      break;
+  }
+}
+
+function animatePart(partId) {
+  if (!chairAsset) return;
+
+  if (partId === 'fabric') {
+    animateFabric();
+    return;
+  }
+
+  if (partId === 'legs') {
+    animatelegs();
+    return;
+  }
+
+  switch (partId) {
+    case 'body':
+      activateAnimationBodyPart();
+      break;
+    case 'laces':
+      activateAnimationLacesPart();
+      break;
+    default:
+      break;
+  }
+}
+
 // ---------- Scene init ----------
 function annotationiconPosition() {
   if (!chairAsset) return {};
@@ -286,6 +342,19 @@ window.addEventListener('arapp:set-chair', (event) => {
   switchChair(nextChairAsset).catch((error) => {
     console.error('Failed to switch chair at runtime', error);
   });
+});
+
+window.addEventListener('arapp:set-part-color', (event) => {
+  const partId = event?.detail?.partId;
+  const color = event?.detail?.color;
+  if (!partId || !color) return;
+  applyPartColor(String(partId), String(color));
+});
+
+window.addEventListener('arapp:animate-part', (event) => {
+  const partId = event?.detail?.partId;
+  if (!partId) return;
+  animatePart(String(partId));
 });
 
 // ---------- AR Button ----------

@@ -32,6 +32,10 @@ export default function App() {
     const value = params.get('parentOrigin');
     return value && /^https?:\/\//.test(value) ? value : null;
   }, [params]);
+  const activeChair = useMemo(
+    () => assets.find((chair) => String(chair.id) === String(activeChairId)) || assets[0],
+    [activeChairId]
+  );
 
   function postToParent(message) {
     if (window.parent === window) return;
@@ -50,6 +54,22 @@ export default function App() {
     window.dispatchEvent(
       new CustomEvent('arapp:set-chair', {
         detail: { chairId: String(chairId) },
+      })
+    );
+  }
+
+  function handleAnimatePart(partId) {
+    window.dispatchEvent(
+      new CustomEvent('arapp:animate-part', {
+        detail: { partId: String(partId) },
+      })
+    );
+  }
+
+  function handleColorChange(partId, color) {
+    window.dispatchEvent(
+      new CustomEvent('arapp:set-part-color', {
+        detail: { partId: String(partId), color: String(color) },
       })
     );
   }
@@ -122,22 +142,44 @@ export default function App() {
     <>
       <main id='main'>
         <div id='sidebar'>
-          <sl-dropdown
-            placement='right-start'
-            distance='4'
-            style='font-size: 32px'
-            id='animation-menu'
-          >
-            <sl-icon-button
-              name='play-circle'
-              slot='trigger'
-              label='Animation'
-            ></sl-icon-button>
-            <sl-menu>
-              <sl-menu-item id='front-animation'>Front</sl-menu-item>
-              <sl-menu-item id='back-animation'>Back</sl-menu-item>
-            </sl-menu>
-          </sl-dropdown>
+          <div class='preact-controls'>
+            <div class='preact-actions'>
+              <button
+                type='button'
+                class='preact-action-btn'
+                onClick={() => handleAnimatePart('fabric')}
+              >
+                Front
+              </button>
+              <button
+                type='button'
+                class='preact-action-btn'
+                onClick={() => handleAnimatePart('legs')}
+              >
+                Back
+              </button>
+            </div>
+
+            <div class='preact-parts'>
+              {activeChair.parts.map((part) => (
+                <div class='preact-part' key={part.id}>
+                  <p class='preact-part-label'>{part.label || part.id}</p>
+                  <div class='preact-swatches'>
+                    {activeChair.colors.map((color) => (
+                      <button
+                        type='button'
+                        key={`${part.id}-${color.color}`}
+                        class='preact-swatch'
+                        title={`${part.label || part.id}: ${color.name}`}
+                        style={{ background: color.color }}
+                        onClick={() => handleColorChange(part.id, color.color)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div id='canvas-container'>
