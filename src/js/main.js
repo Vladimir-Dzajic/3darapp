@@ -554,27 +554,29 @@ if (rightBtn)
   );
 
 // model selector (glide) behavior - delegated to script.js usually
-document.querySelectorAll('.model').forEach((el) => {
-  el.addEventListener('click', (e) => {
-    const id = el.dataset.chairId;
-    if (!id) return;
-    try {
-      const assets = JSON.parse(localStorage.getItem('assets') || '[]'); // fallback
-      const selected = assets.find((a) => a.id === String(id)) || null;
-      if (selected) {
-        localStorage.setItem('selectedChair', JSON.stringify(selected));
-        window.location.href = 'chair.html';
-      } else {
-        // existing code in your old project sometimes used a separate assets.js; avoid hard crash
-        console.warn(
-          'Model selected but assets list not found in localStorage'
-        );
+if (!isPreactMode) {
+  document.querySelectorAll('.model').forEach((el) => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.chairId;
+      if (!id) return;
+      try {
+        const assets = JSON.parse(localStorage.getItem('assets') || '[]'); // fallback
+        const selected = assets.find((a) => a.id === String(id)) || null;
+        if (selected) {
+          localStorage.setItem('selectedChair', JSON.stringify(selected));
+          window.location.href = 'chair.html';
+        } else {
+          // existing code in your old project sometimes used a separate assets.js; avoid hard crash
+          console.warn(
+            'Model selected but assets list not found in localStorage'
+          );
+        }
+      } catch (err) {
+        console.warn('Error selecting model', err);
       }
-    } catch (err) {
-      console.warn('Error selecting model', err);
-    }
+    });
   });
-});
+}
 
 // hide next/prev wrapper for single part
 if (chairAsset && chairAsset.parts && chairAsset.parts.length <= 1) {
